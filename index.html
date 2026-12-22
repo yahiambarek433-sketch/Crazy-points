@@ -1,79 +1,71 @@
 <!DOCTYPE html>
-<html lang="fr"><head>
+<html lang="fr">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crazy Points</title>
-<meta name="theme-color" content="#0b0f0c">
-<link rel="manifest" href="manifest.json">
 <style>
-_{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0b0f0c;color:#fff;padding-bottom:80px}
-header{padding:18px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:900}.logo span{color:#00e676}
-.balance{background:#162018;border:1px solid #00e676;color:#00e676;padding:10px 14px;border-radius:30px;font-weight:bold}
-.hero{margin:10px 18px;background:linear-gradient(135deg,#00c853,#00695c);padding:24px;border-radius:22px}
-.hero h1{margin:0 0 8px;font-size:30px}.hero p{margin:0;opacity:.9}
-h2{margin:24px 18px 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 18px}
-.card{background:#171d18;border:1px solid #263028;border-radius:18px;padding:16px;text-align:center}
-.icon{font-size:42px}.card h3{margin:10px 0 5px}.points{color:#00e676;font-weight:bold}
-button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#00e676;font-weight:bold;font-size:15px}
-button:disabled{background:#445;color:#aaa}
-.banner{margin:20px 18px;padding:18px;border:2px dashed #445;border-radius:16px;text-align:center;color:#aaa}
-.cash{margin:0 18px;background:#171d18;border-radius:18px;padding:16px}
-.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #263028}
-#wheel{width:220px;height:220px;margin:10px auto;border-radius:50%;border:10px solid #00e676;display:flex;align-items:center;justify-content:center;font-size:64px;background:#162018;transition:transform 3s}
-nav{position:fixed;bottom:0;left:0;right:0;background:#111711;display:flex;justify-content:space-around;padding:14px;border-top:1px solid #263028}
-</style></head><body>
-<header><div class="logo">Crazy <span>Points</span></div><div class="balance">🪙 <span id="pts">0</span></div></header>
-<div class="hero"><h1>Joue. Gagne. Encaisse.</h1><p>Joue, regarde des ads et gagne des points.</p></div>
-<div class="banner">📢 Espace Ads Banner</div>
-<h2>🎁 Bonus du jour</h2>
-<div class="grid">
-<div class="card"><div class="icon">🎁</div><h3>Daily Bonus</h3><div class="points">+100 points</div><button id="dailyBtn" onclick="daily()">Claim</button></div>
-<div class="card"><div class="icon">▶️</div><h3>Watch Ad</h3><div class="points">+50 points</div><button id="adBtn" onclick="watchAd()">Regarder</button></div>
+body{font-family:Arial;background:#111;color:white;text-align:center;margin:0;padding:20px}
+.card{background:#1e1e1e;border-radius:20px;padding:20px;margin:15px auto;max-width:400px}
+button{background:#22c55e;color:white;border:0;border-radius:12px;padding:14px 25px;font-size:18px;font-weight:bold}
+button:disabled{background:#555}
+#wheel{width:260px;height:260px;border-radius:50%;margin:20px auto;transition:transform 4s;background:conic-gradient(#ef4444 0 45deg,#f59e0b 45deg 90deg,#22c55e 90deg 135deg,#3b82f6 135deg 180deg,#a855f7 180deg 225deg,#ec4899 225deg 270deg,#14b8a6 270deg 315deg,#eab308 315deg 360deg);border:8px solid white}
+.pointer{font-size:35px;margin-bottom:-15px}
+</style>
+</head>
+<body>
+<h1>⭐ Crazy Points</h1>
+<div class="card">
+<h2 id="points">0 Points</h2>
+<button onclick="claim()">Claim +10</button>
+<p id="claimText"></p>
 </div>
-<h2>🎡 Roue de la chance</h2>
-<div class="cash" style="text-align:center">
-<div id="wheel">🎡</div>
-<div class="points">10 / 25 / 50 / 100 / 250 / 500 points</div>
+<div class="card">
+<h2>🎡 Roue</h2>
+<div class="pointer">▼</div>
+<div id="wheel"></div>
 <button id="spinBtn" onclick="spin()">Tourner - 1 fois / jour</button>
+<p id="result"></p>
 </div>
-<h2>🎮 Jeux & Offers</h2>
-<div class="grid">
-<div class="card"><div class="icon">🐉</div><h3>Dragon City</h3><div class="points">+1,200 points</div><button onclick="earn(1200)">Jouer</button></div>
-<div class="card"><div class="icon">🏰</div><h3>Kingdom Fight</h3><div class="points">+2,500 points</div><button onclick="earn(2500)">Jouer</button></div>
-<div class="card"><div class="icon">🚗</div><h3>Race Master</h3><div class="points">+800 points</div><button onclick="earn(800)">Jouer</button></div>
-<div class="card"><div class="icon">⚽</div><h3>Football Star</h3><div class="points">+1,500 points</div><button onclick="earn(1500)">Jouer</button></div>
-</div>
-<h2>💸 Cashout</h2>
-<div class="cash">
-<div class="row"><span>1,000 points</span><b>1 TND</b></div>
-<div class="row"><span>5,000 points</span><b>5 TND</b></div>
-<div class="row"><span>10,000 points</span><b>10 TND</b></div>
-<button onclick="cashout()">Demander Cashout</button>
-</div>
-<nav><span>🏠 Home</span><span>🎮 Jeux</span><span>💸 Cashout</span><span>👤 Profil</span></nav>
 <script>
-let pts=+localStorage.getItem('crazyPoints')||0;
-let today=new Date().toDateString();
-function show(){document.getElementById('pts').textContent=pts.toLocaleString();
-let d=localStorage.getItem('dailyDate')==today;
-let b=document.getElementById('dailyBtn');b.disabled=d;b.textContent=d?'Reviens demain ✅':'Claim';
-let s=localStorage.getItem('spinDate')==today;
-let sb=document.getElementById('spinBtn');sb.disabled=s;sb.textContent=s?'Reviens demain ✅':'Tourner - 1 fois / jour';}
-function earn(n){pts+=n;localStorage.setItem('crazyPoints',pts);show();alert('+'+n+' points 🎉')}
-function daily(){localStorage.setItem('dailyDate',today);earn(100)}
-function spin(){localStorage.setItem('spinDate',today);
-let prizes=[10,25,50,100,250,500];
-let win=prizes[Math.floor(Math.random()prizes.length)];
-let w=document.getElementById('wheel');
-w.style.transform='rotate('+(1440+Math.random()*360)+'deg)';
-document.getElementById('spinBtn').disabled=true;
-setTimeout(()=>earn(win),3100)}
-function watchAd(){let b=document.getElementById('adBtn'),s=5;b.disabled=true;
-let t=setInterval(()=>{b.textContent='Ad... '+s;s--;
-if(s<0){clearInterval(t);b.disabled=false;b.textContent='Regarder';earn(50)}},1000)}
-function cashout(){alert(pts>=5000?'Demande envoyée ✅':'Lezemlek 5,000 points. 3andek '+pts)}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-show();
-</script></body></html>
+let prizes=[5,10,20,50,100,0,15,30];
+let points=Number(localStorage.getItem("points")||0);
+let rotation=0;
+let wheelEl=document.getElementById("wheel");
+function save(){
+localStorage.setItem("points",points);
+document.getElementById("points").textContent=points+" Points";
+}
+function today(){
+return new Date().toISOString().slice(0,10);
+}
+function checkSpin(){
+if(localStorage.getItem("spinDate")===today()){
+document.getElementById("spinBtn").disabled=true;
+document.getElementById("result").textContent="Deja tourne aujourd hui";
+}
+}
+function claim(){
+points=points+10;
+save();
+document.getElementById("claimText").textContent="+10 Points";
+}
+function spin(){
+if(localStorage.getItem("spinDate")===today()){return;}
+localStorage.setItem("spinDate",today());
+document.getElementById("spinBtn").disabled=true;
+let index=Date.now()%prizes.length;
+let prize=prizes[index];
+rotation=rotation+1800+(Date.now()%360);
+wheelEl.setAttribute("style","transform:rotate("+rotation+"deg)");
+setTimeout(function(){
+points=points+prize;
+save();
+document.getElementById("result").textContent="Bravo +"+prize+" Points";
+},4200);
+}
+save();
+checkSpin();
+</script>
+</body>
+</html>
